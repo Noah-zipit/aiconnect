@@ -58,13 +58,13 @@ export async function* serverSentEvents(response: Response): AsyncGenerator<Reco
         yield event;
       }
     }
-      // The stream may end on a line no newline finished; it is read like any other.
-      for (const event of eventsOf([buffer])) {
-        if (event !== 'done') {
-          yield event;
-        }
+    // The stream may end on a line no newline finished; it is read like any other.
+    for (const event of eventsOf([buffer])) {
+      if (event !== 'done') {
+        yield event;
       }
-    } finally {
+    }
+  } finally {
     await reader.cancel().catch(() => undefined);
   }
 }
