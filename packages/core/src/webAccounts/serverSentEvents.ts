@@ -43,7 +43,7 @@ export async function* serverSentEvents(response: Response): AsyncGenerator<Reco
     for (;;) {
       const { value, done } = await reader.read();
       if (done) {
-        return;
+        break;
       }
       read += value.length;
       if (read > MAX_STREAM_LENGTH) {
@@ -58,7 +58,13 @@ export async function* serverSentEvents(response: Response): AsyncGenerator<Reco
         yield event;
       }
     }
-  } finally {
+      // The stream may end on a line no newline finished; it is read like any other.
+      for (const event of eventsOf([buffer])) {
+        if (event !== 'done') {
+          yield event;
+        }
+      }
+    } finally {
     await reader.cancel().catch(() => undefined);
   }
 }
